@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}KNEWS — Philippine News Search{% endblock %}
+
+{% block content %}
+
+<section class="hero-section">
+    <div class="container">
+        <div class="row justify-content-center text-center">
+            <div class="col-lg-8">
+                <h1 class="hero-title">
+                    Know More.<br>
+                    <span class="hero-title-accent">Understand Better.</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Search trusted Philippine political news using classical
+                    Information Retrieval using TF-IDF & Cosine Similarity.
+                </p>
+
+                <form id="searchForm" class="hero-search mx-auto" action="{{ url_for('search') }}" method="GET" role="search">
+                    <div class="input-group input-group-lg">
+                        <span class="input-group-text hero-search-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
+                            </svg>
+                        </span>
+                        <input type="text" id="searchInput" class="form-control hero-search-input"
+                               name="q" placeholder="Search news, topics, issues…"
+                               autocomplete="off" required>
+                        <button type="submit" class="btn btn-knews hero-search-btn" id="searchBtn">
+                            <span class="btn-label">Search</span>
+                            <span class="spinner-border spinner-border-sm d-none" id="searchSpinner" role="status" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                </form>
+
+
+            <div class="try-searches mt-4">
+                <p class="try-searches-title">Try these searches:</p>
+
+                <div class="try-searches-list">
+                    <a href="{{ url_for('search', q='West Philippine Sea') }}" class="search-chip">
+                        West Philippine Sea
+                    </a>
+
+                    <a href="{{ url_for('search', q='Inflation') }}" class="search-chip">
+                        Inflation
+                    </a>
+
+                    <a href="{{ url_for('search', q='Gas Prices') }}" class="search-chip">
+                        Gas Prices
+                    </a>
+
+                    <a href="{{ url_for('search', q='Flood Control') }}" class="search-chip">
+                        Flood Control
+                    </a>
+
+                    <a href="{{ url_for('search', q='Senate Hearing') }}" class="search-chip">
+                        Senate Hearing
+                    </a>
+
+                    <a href="{{ url_for('search', q='PhilHealth') }}" class="search-chip">
+                        PhilHealth
+                    </a>
+
+                    <a href="{{ url_for('search', q='Rice Prices') }}" class="search-chip">
+                        Rice Prices
+                    </a>
+
+                    <a href="{{ url_for('search', q='Artificial Intelligence') }}" class="search-chip">
+                        Artificial Intelligence
+                    </a>
+                </div>
+            </div>
+
+                <p class="hero-meta">
+                    {{ article_count }} articles indexed &middot; {{ term_count }} unique terms
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="sources-section">
+    <div class="container">
+        <h2 class="section-eyebrow text-center">Trusted Sources</h2>
+        <p class="section-intro text-center">
+            KNEWS indexes articles exclusively from established Philippine news organizations.
+        </p>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-5 g-3 justify-content-center">
+            <div class="col">
+                <div class="source-card">GMA News</div>
+            </div>
+            <div class="col">
+                <div class="source-card">ABS-CBN News</div>
+            </div>
+            <div class="col">
+                <div class="source-card">Rappler</div>
+            </div>
+            <div class="col">
+                <div class="source-card">Philippine Daily Inquirer</div>
+            </div>
+            <div class="col">
+                <div class="source-card">The Manila Times</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="info-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="info-card">
+                    <div class="info-card-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                            <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/>
+                            <path d="M6.854 4.646a.5.5 0 0 1 0 .708L4.207 8l2.647 2.646a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 0 1 .708 0zm2.292 0a.5.5 0 0 0 0 .708L11.793 8l-2.647 2.646a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="info-card-title">TF-IDF</h3>
+                    <p class="info-card-text">
+                        Every article is represented as a vector of Term Frequency–Inverse
+                        Document Frequency weights. Titles are boosted ×4, summaries ×2,
+                        and content ×1 for higher search precision.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-card">
+                    <div class="info-card-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                            <path d="M0 1.5A.5.5 0 0 1 .5 1h1.757l3.052 2.91.317.302h5.748l.317-.302L14.742 1H15.5a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-.5.5H.5a.5.5 0 0 1-.5-.5v-11zM1 2v11h14V2L12.298 4.563 8.98 2h-1.96L3.702 4.563 1 2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="info-card-title">Cosine Similarity</h3>
+                    <p class="info-card-text">
+                        Your query is transformed into the same TF-IDF vector space.
+                        Articles are ranked by the cosine of the angle between the query
+                        vector and each document vector, the standard IR relevance measure.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-card">
+                    <div class="info-card-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                            <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="info-card-title">Trusted Journalism</h3>
+                    <p class="info-card-text">
+                        Only real articles from credible Philippine news organizations
+                        are indexed. Every result links back to the original article on
+                        the publisher's website.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

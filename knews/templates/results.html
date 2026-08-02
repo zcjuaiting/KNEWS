@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Search: {{ query }} — KNEWS{% endblock %}
+
+{% block content %}
+
+<section class="results-header">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+            <div class="results-heading">
+                <h1 class="results-title">Search Results</h1>
+                {% if query %}
+                    <p class="results-for">for &ldquo;{{ query }}&rdquo;</p>
+                {% endif %}
+            </div>
+            {% if not error %}
+            <p class="results-meta mb-0">
+                {{ total }} results &middot; {{ "%.4f"|format(execution_time) }}s
+            </p>
+            {% endif %}
+        </div>
+
+        <form class="results-search" action="{{ url_for('search') }}" method="GET" role="search">
+            <div class="input-group">
+                <input type="text" class="form-control" name="q" value="{{ query }}"
+                       placeholder="Search again…" autocomplete="off" aria-label="Search query">
+                {% if selected_source %}<input type="hidden" name="source" value="{{ selected_source }}">{% endif %}
+                {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+                {% if selected_sort != 'relevance' %}<input type="hidden" name="sort" value="{{ selected_sort }}">{% endif %}
+                <button type="submit" class="btn btn-knews">
+                    <span class="btn-label">Search</span>
+                    <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<section class="results-body">
+    <div class="container">
+        <div class="row g-4">
+
+            <aside class="col-lg-3">
+                <div class="filters-card">
+                    <h2 class="filters-title">Filters</h2>
+                    <p class="filters-hint">Narrow your search by source or category.</p>
+
+                    <form method="GET" action="{{ url_for('search') }}" id="filterForm">
+                        <input type="hidden" name="q" value="{{ query }}">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="sourceSelect">Source</label>
+                            <select name="source" id="sourceSelect" class="form-select form-select-sm">
+                                <option value="">All sources</option>
+                                {% for s in sources %}
+                                <option value="{{ s }}" {% if selected_source == s %}selected{% endif %}>{{ s }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="categorySelect">Category</label>
+                            <select name="category" id="categorySelect" class="form-select form-select-sm">
+                                <option value="">All categories</option>
+                                {% for c in categories %}
+                                <option value="{{ c }}" {% if selected_category == c %}selected{% endif %}>{{ c }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="sortSelect">Sort by</label>
+                            <select name="sort" id="sortSelect" class="form-select form-select-sm">
+                                <option value="relevance" {% if selected_sort == 'relevance' %}selected{% endif %}>Most Relevant</option>
+                                <option value="alphabetical" {% if selected_sort == 'alphabetical' %}selected{% endif %}>Alphabetical</option>
+                                {% if has_dates %}
+                                <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest</option>
+                                {% endif %}
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-knews btn-sm w-100">Apply Filters</button>
+                        <a href="{{ url_for('search', q=query) }}" class="btn btn-outline-secondary btn-sm w-100 mt-2"
+                           {% if not selected_source and not selected_category and selected_sort == 'relevance' %}style="display:none;"{% endif %}>
+                            Clear Filters
+                        </a>
+                    </form>
+                </div>
+            </aside>
+
+            <div class="col-lg-9">
+
+                {% if error %}
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14zm0 1A8 8 0 1 1 8 0a8 8 0 0 1 0 16z"/>
+                                <path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 4.995z"/>
+                            </svg>
+                        </div>
+                        <h2 class="empty-title">{{ error }}</h2>
+                        <p class="empty-text">Run <code>python crawler.py</code> to collect articles, then try again.</p>
+                    </div>
+
+                {% elif not query %}
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
+                                <path d="M5.5 6a.5.5 0 0 0 0 1h4a.5.5 0 0 0 0-1h-4z"/>
+                            </svg>
+                        </div>
+                        <h2 class="empty-title">Enter a query to search</h2>
+                        <p class="empty-text">Type keywords above to search the indexed news articles.</p>
+                    </div>
+
+                {% elif results %}
+                    <div class="result-list">
+                        {% for article in results %}
+                        <article class="result-card">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <div class="d-flex flex-wrap gap-2">
+                                    <span class="badge-source">{{ article.source }}</span>
+                                    <span class="badge-category">{{ article.category }}</span>
+                                </div>
+                                <span class="relevance-badge">{{ article.relevance }}% relevant</span>
+                            </div>
+
+                            <h2 class="result-headline">
+                                <a href="{{ article.url }}" target="_blank" rel="noopener noreferrer"
+                                   class="result-link result-click"
+                                   data-query="{{ query }}" data-url="{{ article.url }}" data-headline="{{ article.headline }}">
+                                    {{ article.headline }}
+                                </a>
+                            </h2>
+
+                            {% if article.summary %}
+                            <p class="result-summary">{{ article.summary }}</p>
+                            {% endif %}
+
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                {% if has_dates and article.published_date %}
+                                <span class="result-date">{{ article.published_date[:10] }}</span>
+                                {% else %}
+                                <span></span>
+                                {% endif %}
+                                <a href="{{ article.url }}" target="_blank" rel="noopener noreferrer"
+                                   class="btn btn-outline-knews btn-sm result-click"
+                                   data-query="{{ query }}" data-url="{{ article.url }}" data-headline="{{ article.headline }}">
+                                    Read Article
+                                </a>
+                            </div>
+                        </article>
+                        {% endfor %}
+                    </div>
+
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14zm0 1A8 8 0 1 1 8 0a8 8 0 0 1 0 16z"/>
+                                <path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 4.995z"/>
+                            </svg>
+                        </div>
+                        <h2 class="empty-title">No results found</h2>
+                        <p class="empty-text">
+                            No articles matched &ldquo;{{ query }}&rdquo;.
+                            Try different keywords, or adjust the filters.
+                        </p>
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('click', function (e) {
+        const el = e.target.closest('.result-click');
+        if (!el) return;
+        fetch('{{ url_for("click") }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                query: el.dataset.query,
+                url: el.dataset.url,
+                headline: el.dataset.headline
+            })
+        }).catch(function () {});
+    });
+</script>
+{% endblock %}
